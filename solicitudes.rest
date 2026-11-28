@@ -1,29 +1,29 @@
 
-@api_url=100.59.190.199
-@token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJoZWxsbyIsImlhdCI6MTc5Mzg4MDg5MSwiZXhwIjoxNzkzODgxNzkxfQ.ltDkJdJIwQK0_6PPQM4f7X3xRXKx8Bus8UYB5Ltb3vM
-
+@api_url=54.147.155.35
+@token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc5NTg2Nzk0NywiZXhwIjoxNzk1ODY4ODQ3fQ.YiUgjnqwJlHAkUIzMkSqpMgNTQVsqSe1vgJbghtmu2k
 
 ###Login
-POST http://{{api_url}}/auth/login HTTP/1.1
+POST http://{{api_url}}/api/auth/login HTTP/1.1
 content-type: application/json
 
 {
-    "username": "hello",
-    "password": "hello"
+    "username": "admin",
+    "password": "ROPIARMA123!"
 }
 
-###Registro
-POST http://{{api_url}}/auth/registro HTTP/1.1
+### Registro
+POST http://{{api_url}}/api/auth/registro HTTP/1.1
 content-type: application/json
 
 {
-    "username": "hello1",
-    "password": "hello1"
+  "nombre": "Jose",
+  "apellido": "Rojo",
+  "username": "JOSE456",
+  "password": "1234"
 }
-
 
 ###Obtener todos los vehiculos
-GET http://{{api_url}}/vehiculo HTTP/1.1
+GET http://{{api_url}}/api/v1/categorias HTTP/1.1
 Authorization: Bearer {{token}}
 content-type: application/json
 
