@@ -2,8 +2,9 @@ import { useEffect } from 'react'
 import CrudPanel from '../../components/admin/CrudPanel'
 
 const CAMPOS = [
-  { name: 'nombre', label: 'Nombre Completo', type: 'text', placeholder: 'Ej: María González', required: true },
-  { name: 'correo', label: 'Correo Electrónico', type: 'email', placeholder: 'maria@ejemplo.com', required: true },
+  { name: 'nombre', label: 'Nombre', type: 'text', placeholder: 'Ej: María', colClass: 'col-6 mb-3', required: true },
+  { name: 'apellido', label: 'Apellido', type: 'text', placeholder: 'Ej: González', colClass: 'col-6 mb-3', required: true },
+  { name: 'email', label: 'Correo Electrónico', type: 'email', placeholder: 'maria@ejemplo.com', required: true },
   { name: 'telefono', label: 'Teléfono', type: 'tel', placeholder: '+56 9 1234 5678' },
   {
     name: 'region', label: 'Región', type: 'select', required: true,
@@ -12,10 +13,10 @@ const CAMPOS = [
 ]
 
 const COLUMNAS = [
-  { key: 'nombre', label: 'Nombre', render: (c) => <strong>{c.nombre}</strong> },
-  { key: 'correo', label: 'Correo' },
+  { key: 'nombre', label: 'Nombre Completo', render: (c) => <strong>{c.nombre} {c.apellido}</strong> },
+  { key: 'email', label: 'Correo' },
   { key: 'telefono', label: 'Teléfono', render: (c) => c.telefono || 'Sin registro' },
-  { key: 'region', label: 'Región' },
+  { key: 'region', label: 'Región', render: (c) => c.region || 'Sin registro' },
 ]
 
 export default function AdminClientes() {
@@ -33,8 +34,9 @@ export default function AdminClientes() {
       </div>
 
       <CrudPanel
-        storageKey="clientes_huerto_hogar"
-        idField="id"
+        endpoint="/api/usuarios/clientes"
+        baseEndpoint="/api/usuarios"
+        idField="idUsuario"
         fields={CAMPOS}
         columns={COLUMNAS}
         tituloAgregar="Registrar Cliente"
@@ -42,10 +44,10 @@ export default function AdminClientes() {
         botonAgregar="Guardar Cliente"
         botonEditar="Actualizar Cliente"
         confirmarEliminar="¿Estás seguro de eliminar este cliente?"
-        buildRecord={(valores, existente) => ({
-          id: existente ? existente.id : Date.now(),
+        buildRecord={(valores) => ({
           nombre: valores.nombre.trim(),
-          correo: valores.correo.trim(),
+          apellido: valores.apellido.trim(),
+          email: valores.email.trim(),
           telefono: valores.telefono.trim(),
           region: valores.region,
         })}

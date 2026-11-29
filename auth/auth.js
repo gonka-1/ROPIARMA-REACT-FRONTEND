@@ -1,5 +1,5 @@
 
-const KEY = "token_vehiculo";
+const KEY = "token";
 
 export const getToken = () => localStorage.getItem(KEY);
 export const guardarToken = (token)  => localStorage.setItem(KEY, token);
