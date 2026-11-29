@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect } from 'react'
 import { useLocalStorageState } from '../hooks/useLocalStorageState'
 
 const SessionContext = createContext(null)
@@ -15,15 +15,37 @@ export function obtenerNombreUsuario(email, nombre) {
 }
 
 export function SessionProvider({ children }) {
-  const [user, setUser] = useLocalStorageState('sesion', null)
+  const [guardado, setUser] = useLocalStorageState('sesion', null)
 
-  function login(datos) {
-    setUser((actual) => ({ ...actual, ...datos }))
-  }
+    // sesión válida solo si tiene token y no ha vencido
+    const user =
+    guardado && guardado.token && !(guardado.expiraEnMs && Date.now() > guardado.expiraEnMs)
+      ? guardado
+      : null
 
-  function logout() {
-    setUser(null)
-  }
+    // cierra la sesión sola cuando el token vence
+    useEffect(() => {
+      if (!guardado || !guardado.expiraEnMs) return
+      const restante = guardado.expiraEnMs - Date.now()
+      if (restante <= 0) {
+        setUser(null)
+        return
+      }
+      const t = setTimeout(() => setUser(null), restante)
+      return () => clearTimeout(t)
+      }, [guardado])
+
+    function login(datos) {
+        setUser({
+          ...datos,
+          expiraEnMs: datos.expiraEn ? Date.now() + datos.expiraEn * 1000 : null,
+        })
+      }
+
+    function logout() {
+      setUser(null)
+    }
+
 
   function saveTempRegistration(datos) {
     sessionStorage.setItem('registro', JSON.stringify(datos))
