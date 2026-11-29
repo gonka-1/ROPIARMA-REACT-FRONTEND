@@ -34,7 +34,7 @@ export default function Categorias() {
 
     const cargarCategorias = async () => {
       try {
-        const res = await fetch('http://13.220.102.249/api/v1/categorias')
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/categorias`)
         if (!res.ok) throw new Error('Error al cargar categorías')
         const data = await res.json()
 
