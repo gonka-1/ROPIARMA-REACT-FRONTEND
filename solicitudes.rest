@@ -1,14 +1,14 @@
 
-@api_url=54.147.155.35
-@token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc5NTg2Nzk0NywiZXhwIjoxNzk1ODY4ODQ3fQ.YiUgjnqwJlHAkUIzMkSqpMgNTQVsqSe1vgJbghtmu2k
+@api_url=13.220.102.249
+@token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBodWVydG9ob2dhci5jbCIsImlhdCI6MTc5NTk3MTI1OCwiZXhwIjoxNzk1OTcyMTU4fQ.qK0CtTwYklpvwGWTAAs-nkHcnvRFlZk-6lU6JexQHHY
 
 ###Login
 POST http://{{api_url}}/api/auth/login HTTP/1.1
 content-type: application/json
 
 {
-    "username": "admin",
-    "password": "ROPIARMA123!"
+    "email": "jos.rojo@huertohogar.cl",
+    "password": "Jos123!"
 }
 
 ### Registro
@@ -16,10 +16,10 @@ POST http://{{api_url}}/api/auth/registro HTTP/1.1
 content-type: application/json
 
 {
-  "nombre": "Jose",
+  "nombre": "Daniel",
   "apellido": "Rojo",
-  "username": "JOSE456",
-  "password": "1234"
+  "email": "jose.rojo@huertohogar.cl",
+  "password": "JoseDaniel123!"
 }
 
 ###Obtener todos los vehiculos
