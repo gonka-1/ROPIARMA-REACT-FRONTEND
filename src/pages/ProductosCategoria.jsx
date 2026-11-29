@@ -17,9 +17,17 @@ export default function ProductosCategoria() {
 
     listarProductos()
       .then((datos) => {
-        const filtrados = datos.filter(
-          (p) => p.categoria?.nombreCategoria?.toLowerCase() === decodeURIComponent(categoria).toLowerCase()
-        )
+        const filtrados = datos.filter((p) => {
+          const nombre = (p.categoria?.nombreCategoria || '').toLowerCase()
+          const catUrl = categoria.toLowerCase()
+
+          if (catUrl === 'frutas') return nombre.includes('fruta')
+          if (catUrl === 'verduras') return nombre.includes('verdura')
+          if (catUrl === 'organicos') return nombre.includes('orgánic') || nombre.includes('organic')
+          if (catUrl === 'lacteos') return nombre.includes('lácteo') || nombre.includes('lacteo')
+
+          return nombre === catUrl
+        })
         setProductos(filtrados)
       })
       .catch(() => {
@@ -44,6 +52,14 @@ export default function ProductosCategoria() {
         <div className="alert alert-danger text-center" role="alert">
           {error}
         </div>
+      </div>
+    )
+  }
+
+  if (productos.length === 0) {
+    return (
+      <div className="contenedor text-center my-5">
+        <p>No hay productos disponibles en esta categoría.</p>
       </div>
     )
   }
