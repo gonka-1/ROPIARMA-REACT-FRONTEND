@@ -6,6 +6,8 @@ import { validarEmail, validarPassword } from '../../utils/validaciones'
 import '../../styles/style-usuario.css'
 import styles from '../../components/formulario/formulario.module.css'
 
+const API_URL = import.meta.env.VITE_API_URL
+
 const CAMPOS = [
   { nombre: 'email', etiqueta: 'Correo electrónico', tipo: 'email', placeholder: 'ejemplo@correo.com', requerido: true },
   { nombre: 'password', etiqueta: 'Contraseña', tipo: 'password', placeholder: '••••••••', minLength: 8, requerido: true },
@@ -13,7 +15,7 @@ const CAMPOS = [
 
 export default function UsuarioIngresar() {
   const navigate = useNavigate()
-  const { user, login, getTempRegistration } = useSession()
+  const { login } = useSession()
 
   useEffect(() => {
     document.title = 'Ingresar - Huerto Hogar'
@@ -29,22 +31,41 @@ export default function UsuarioIngresar() {
         
     }
 
-  function ingresar(v, { mostrarMensaje }) {
-    const correo = v.email.trim()
-    const registroTemp = getTempRegistration()
-    const esAdmin = correo === 'admin@huertohogar.cl'
+  async function ingresar(v, { mostrarMensaje }) {
+    const email = v.email.trim().toLowerCase()
 
-    const datosBase = user && user.email === correo
-      ? user
-      : {
-          nombre: esAdmin ? 'Administrador' : obtenerNombreUsuario(correo, registroTemp && registroTemp.nombre),
-          role: esAdmin ? 'admin' : 'user',
-        }
+    try {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: v.password }),
+      })
 
-    login({ ...datosBase, email: correo })
+      if (res.status === 401) {
+        mostrarMensaje('Correo o contraseña incorrectos', 'danger')
+        return
+      }
+      if (!res.ok) {
+        mostrarMensaje('No se pudo iniciar sesión', 'danger')
+        return
+      }
 
-    mostrarMensaje(esAdmin ? '¡Bienvenido Administrador!' : '¡Bienvenido de nuevo!', 'success')
-    setTimeout(() => navigate(esAdmin ? '/admin/inventario' : '/'), 1500)
+      const data = await res.json()
+      const esAdmin = data.rol === 'ADMIN'
+
+      login({
+        nombre: data.nombre,
+        email,
+        role: esAdmin ? 'admin' : 'user',
+        token: data.token,
+        expiraEn: data.expiraEn,
+      })
+
+      mostrarMensaje(esAdmin ? '¡Bienvenido Administrador!' : '¡Bienvenido de nuevo!', 'success')
+      setTimeout(() => navigate(esAdmin ? '/admin/inventario' : '/'), 1500)
+    } catch {
+      mostrarMensaje('No se pudo conectar con el servidor', 'danger')
+    }
   }
 
   return (
@@ -70,18 +91,6 @@ export default function UsuarioIngresar() {
 
           <button className={`btn ${styles.boton} w-80 py-2 fs-6 fw-bold`} onClick={Principal}>Volver</button>
         
-          {/* Recuadro informativo de credenciales de prueba */}
-          <div className="alert alert-info border-0 rounded-3 p-3 mt-3 mb-0 small">
-            <p className="fw-bold mb-1 text-dark">🔑 Accesos de prueba:</p>
-            <ul className="mb-0 ps-3 text-muted">
-              <li>
-                <b>Admin:</b> <code>admin@huertohogar.cl</code> / <code>Admin123</code>
-              </li>
-              <li>
-                <b>Cliente:</b> <code>cliente@huertohogar.cl</code> / <code>Cliente123</code>
-              </li>
-            </ul>
-          </div>
         </div>
       </div>
     </div>
