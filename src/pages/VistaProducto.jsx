@@ -1,35 +1,110 @@
 import { useEffect, useState } from 'react'
 import App_alert from '../components/alerts/alert'
 import { Link, useParams, Navigate } from 'react-router-dom'
-import { getProductoBySlug, getOtrosProductos } from '../data/productos'
+import { productos as productosLocales } from '../data/productos'
 import { useCart } from '../context/CartContext'
 import ReviewsSection from '../components/product/ReviewsSection'
 import '../styles/style-vistaProducto.css'
 
+const API_URL = import.meta.env.VITE_API_URL
+
 export default function VistaProducto() {
   const { slug } = useParams()
-  const producto = getProductoBySlug(slug)
   const { addToCart, cantidadEnCarrito } = useCart()
+
+  const [producto, setProducto] = useState(null)
+  const [otrosProductos, setOtrosProductos] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [noEncontrado, setNoEncontrado] = useState(false)
+
   const [cantidad, setCantidad] = useState(1)
   const [mostrarAlert, setMostrarAlert] = useState(false)
   const [msgAlert, setMsgAlert] = useState('')
   const [variantAlert, setVariantAlert] = useState('success')
 
   useEffect(() => {
-    if (producto) document.title = producto.nombre
-  }, [producto])
-
-  useEffect(() => {
+    setCargando(true)
+    setNoEncontrado(false)
     setCantidad(1)
+
+    fetch(`${API_URL}/api/v1/productos`)
+      .then((res) => res.json())
+      .then((lista) => {
+        const encontrado = lista.find(
+          (item) => String(item.idProducto) === String(slug) || item.slug === slug
+        )
+
+        if (!encontrado) {
+          setNoEncontrado(true)
+          return
+        }
+
+        const local = productosLocales.find((p) => p.nombre === encontrado.nombre)
+
+        let imagenFinal = encontrado.imagen || local?.cardImage || '/imagenes/manzana fuji.jpg'
+        if (encontrado.nombre === 'Naranja Valencia') {
+          imagenFinal = '/imagenes/naranja valencia.jpg'
+        }
+
+        const unidadFinal = encontrado.unidad || local?.unidad || 'un.'
+        const carrusel = local?.imagenes || [imagenFinal]
+
+        const armado = {
+          id: encontrado.idProducto,
+          idProducto: encontrado.idProducto,
+          nombre: encontrado.nombre,
+          descripcion: encontrado.descripcion,
+          precio: encontrado.precio,
+          stock: encontrado.stock,
+          unidad: unidadFinal,
+          imagen: imagenFinal,
+          imagenes: carrusel,
+          categoria: local?.categoria || 'frutas',
+          tituloVista: `${encontrado.nombre} - $${encontrado.precio}`,
+        }
+
+        setProducto(armado)
+        document.title = armado.nombre
+
+        const otros = lista
+          .filter((item) => item.idProducto !== encontrado.idProducto)
+          .slice(0, 6)
+          .map((op) => {
+            const localOp = productosLocales.find((p) => p.nombre === op.nombre)
+            let imgOp = op.imagen || localOp?.cardImage || '/imagenes/manzana fuji.jpg'
+            if (op.nombre === 'Naranja Valencia') {
+              imgOp = '/imagenes/naranja valencia.jpg'
+            }
+            return {
+              id: op.idProducto,
+              nombre: op.nombre,
+              imagen: imgOp,
+            }
+          })
+
+        setOtrosProductos(otros)
+      })
+      .catch(() => {
+        setNoEncontrado(true)
+      })
+      .finally(() => {
+        setCargando(false)
+      })
   }, [slug])
 
-  if (!producto) {
+  if (cargando) {
+    return (
+      <div className="container my-5 text-center">
+        <p>Cargando producto...</p>
+      </div>
+    )
+  }
+
+  if (noEncontrado || !producto) {
     return <Navigate to="/categorias" replace />
   }
 
-  // Corrección de la variable stockDisponible
   const stockDisponible = producto.stock - cantidadEnCarrito(producto.id)
-  const otros = getOtrosProductos(producto.slug)
 
   function handleAgregar() {
     if (stockDisponible <= 0 || cantidad <= 0 || cantidad > stockDisponible) {
@@ -39,8 +114,9 @@ export default function VistaProducto() {
       return
     }
     addToCart(producto, cantidad)
-    // Corrección de la plantilla del mensaje de alerta
-    setMsgAlert(`Agregaste ${cantidad} ${producto.unidad} al carrito. Quedan ${stockDisponible - cantidad} ${producto.unidad} en stock`)
+    setMsgAlert(
+      `Agregaste ${cantidad} ${producto.unidad} al carrito. Quedan ${stockDisponible - cantidad} ${producto.unidad} en stock`
+    )
     setVariantAlert('success')
     setMostrarAlert(true)
     setCantidad(1)
@@ -79,7 +155,7 @@ export default function VistaProducto() {
           <div id="carouselExampleSlidesOnly" className="carousel slide carusel" data-bs-ride="carousel">
             <div className="carousel-inner">
               {producto.imagenes.map((img, i) => (
-                <div className={`carousel-item${i === 0 ? ' active' : ''}`} key={img}>
+                <div className={`carousel-item${i === 0 ? ' active' : ''}`} key={`${img}-${i}`}>
                   <img src={img} className="d-block w-100 img-carousel" alt={producto.nombre} />
                 </div>
               ))}
@@ -126,20 +202,19 @@ export default function VistaProducto() {
         <h3>Otros Productos</h3>
       </div>
 
-      {/* Estructura Grid Limpia para Otros Productos */}
       <div className="row g-3">
-        {otros.map((op) => (
+        {otrosProductos.map((op) => (
           <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={op.id}>
             <div className="card h-100 border-0 shadow-sm p-2 text-center">
               <img
-                src={op.cardImage}
+                src={op.imagen}
                 className="card-img-top rounded-3"
                 alt={op.nombre}
                 style={{ height: '120px', objectFit: 'cover', width: '100%' }}
               />
               <div className="card-body p-2 d-flex flex-column justify-content-between">
                 <h6 className="card-title fw-bold my-2" style={{ fontSize: '0.9rem' }}>{op.nombre}</h6>
-                <Link to={`/producto/${op.slug}`} className="btn btn-relieve btn-sm w-100 mt-auto">
+                <Link to={`/producto/${op.id}`} className="btn btn-relieve btn-sm w-100 mt-auto">
                   Ver Producto
                 </Link>
               </div>
