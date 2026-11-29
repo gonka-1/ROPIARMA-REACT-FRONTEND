@@ -22,8 +22,9 @@ const REGIONES = [
 const crearOpciones = (lista) => lista.map((item) => ({ valor: item, texto: item }))
 
 const CAMPOS = [
-      { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
+  { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
   { nombre: 'apellido', etiqueta: 'Apellidos', requerido: true },
+  { nombre: 'rut', etiqueta: 'RUT', placeholder: '12.345.678-9', requerido: true },
   {
     nombre: 'dia', etiqueta: 'Día', tipo: 'select', col: 'col-md-4', requerido: true,
     placeholderSelect: 'Día',
@@ -73,6 +74,7 @@ export default function Usuario() {
     saveTempRegistration({
       nombre: v.nombre.trim(),
       apellido: v.apellido.trim(),
+      rut: v.rut.trim(),
       telefono: v.telefono.trim(),
       calle: v.calle.trim(),
       numeracion: String(v.numeracion).trim(),

@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect } from 'react'
 import { useLocalStorageState } from '../hooks/useLocalStorageState'
 
+import { guardarToken, cerrarSesion } from '../auth/auth'
+
 const SessionContext = createContext(null)
 
 export function obtenerNombreUsuario(email, nombre) {
@@ -37,7 +39,7 @@ export function SessionProvider({ children }) {
 
     function login(datos) {
           if (datos.token) {
-            localStorage.setItem('token', datos.token)
+            guardarToken(datos.token)
           }
           setUser({
             ...datos,
@@ -46,7 +48,7 @@ export function SessionProvider({ children }) {
     }
 
     function logout() {
-      localStorage.removeItem('token')
+      cerrarSesion()
       setUser(null)
     }
 

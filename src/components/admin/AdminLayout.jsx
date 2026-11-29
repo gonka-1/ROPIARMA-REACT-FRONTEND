@@ -12,6 +12,7 @@ export default function AdminLayout() {
     // 1. Limpia la sesión del usuario si existe la función logout
     if (logout) {
       logout()
+      navigate('/')
     }
 
     // 2. Redirige a la ruta principal (Principal.jsx en '/')

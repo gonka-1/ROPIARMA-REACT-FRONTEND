@@ -3,6 +3,8 @@ import { useLocalStorageState } from '../../hooks/useLocalStorageState'
 import App_alert from '../alerts/alert'
 import Modal from 'react-bootstrap/Modal'
 
+import { getToken } from '../../auth/auth'
+
 const VACIO = ''
 const API_BASE = import.meta.env.VITE_API_URL || 'http://13.220.102.249'
 
@@ -45,7 +47,7 @@ export default function CrudPanel({
   const items = endpoint ? apiItems : localItems
 
   function getHeaders() {
-    let token = localStorage.getItem('token')
+    let token = getToken()
     if (!token) {
       try {
         const sesion = JSON.parse(localStorage.getItem('sesion'))

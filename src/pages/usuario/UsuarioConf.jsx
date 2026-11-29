@@ -43,7 +43,7 @@ export default function UsuarioConf() {
     }
 
     try {
-      const res = await fetch(`${API_URL}/api/auth/register`, {
+      const res = await fetch(`${API_URL}/api/auth/registro`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -67,7 +67,7 @@ export default function UsuarioConf() {
         mostrarMensaje('¡Usuario creado con éxito! Ahora inicia sesión.', 'success')
         setTimeout(() => {
           clearTempRegistration()
-          navigate('/usuario/ingresar')
+          navigate('/login')
         }, 1500)
       }
     } catch {

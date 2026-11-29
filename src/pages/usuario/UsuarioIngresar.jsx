@@ -54,11 +54,9 @@ export default function UsuarioIngresar() {
       const esAdmin = data.rol === 'ADMIN'
 
       login({
-        nombre: data.nombre,
-        email,
+        ...data,
+        email: data.email || email,
         role: esAdmin ? 'admin' : 'user',
-        token: data.token,
-        expiraEn: data.expiraEn,
       })
 
       mostrarMensaje(esAdmin ? '¡Bienvenido Administrador!' : '¡Bienvenido de nuevo!', 'success')

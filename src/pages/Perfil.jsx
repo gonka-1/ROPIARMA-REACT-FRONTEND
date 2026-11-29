@@ -22,6 +22,10 @@ export default function Perfil() {
 
       <ul className="list-group list-group-flush">
         <li className="list-group-item d-flex justify-content-between">
+          <span>RUT</span>
+          <span className="text-muted">{user?.rut || '—'}</span>
+        </li>
+        <li className="list-group-item d-flex justify-content-between">
           <span>Teléfono</span>
           <span className="text-muted">{user?.telefono || '—'}</span>
         </li>
