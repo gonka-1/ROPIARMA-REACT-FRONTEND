@@ -36,13 +36,17 @@ export function SessionProvider({ children }) {
       }, [guardado])
 
     function login(datos) {
-        setUser({
-          ...datos,
-          expiraEnMs: datos.expiraEn ? Date.now() + datos.expiraEn * 1000 : null,
-        })
-      }
+          if (datos.token) {
+            localStorage.setItem('token', datos.token)
+          }
+          setUser({
+            ...datos,
+            expiraEnMs: datos.expiraEn ? Date.now() + datos.expiraEn * 1000 : null,
+          })
+    }
 
     function logout() {
+      localStorage.removeItem('token')
       setUser(null)
     }
 

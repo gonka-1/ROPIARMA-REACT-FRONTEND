@@ -3,14 +3,17 @@ import CrudPanel from '../../components/admin/CrudPanel'
 
 const CAMPOS = [
   { name: 'rut', label: 'RUT', type: 'text', placeholder: '12.345.678-9', required: true },
-  { name: 'nombre', label: 'Nombre Completo', type: 'text', placeholder: 'Ej: Carlos Rojas', required: true },
-  { name: 'cargo', label: 'Cargo', type: 'select', required: true, options: ['Administrador', 'Vendedor', 'Bodeguero', 'Repartidor'] },
+  { name: 'nombre', label: 'Nombre', type: 'text', placeholder: 'Ej: Carlos', colClass: 'col-6 mb-3', required: true },
+  { name: 'apellido', label: 'Apellido', type: 'text', placeholder: 'Ej: Rojas', colClass: 'col-6 mb-3', required: true },
+  { name: 'email', label: 'Correo Electrónico', type: 'email', placeholder: 'carlos@huertohogar.cl', required: true },
+  { name: 'cargo', label: 'Cargo', type: 'select', required: true, options: ['Vendedor', 'Bodeguero', 'Repartidor'] },
   { name: 'estado', label: 'Estado', type: 'select', required: true, noPlaceholder: true, options: ['Activo', 'Inactivo'] },
 ]
 
 const COLUMNAS = [
   { key: 'rut', label: 'RUT', render: (e) => <span className="fw-bold">{e.rut}</span> },
-  { key: 'nombre', label: 'Nombre' },
+  { key: 'nombre', label: 'Nombre Completo', render: (e) => `${e.nombre} ${e.apellido}` },
+  { key: 'email', label: 'Correo' },
   { key: 'cargo', label: 'Cargo', render: (e) => <span className="badge bg-info text-dark">{e.cargo}</span> },
   {
     key: 'estado', label: 'Estado',
@@ -35,8 +38,9 @@ export default function AdminEmpleados() {
       </div>
 
       <CrudPanel
-        storageKey="empleados_huerto_hogar"
-        idField="id"
+        endpoint="/api/usuarios/empleados"
+        baseEndpoint="/api/usuarios"
+        idField="idUsuario"
         fields={CAMPOS}
         columns={COLUMNAS}
         tituloAgregar="Registrar Empleado"
@@ -44,10 +48,11 @@ export default function AdminEmpleados() {
         botonAgregar="Guardar Empleado"
         botonEditar="Actualizar Empleado"
         confirmarEliminar="¿Estás seguro de eliminar este empleado?"
-        buildRecord={(valores, existente) => ({
-          id: existente ? existente.id : Date.now(),
+        buildRecord={(valores) => ({
           rut: valores.rut.trim(),
           nombre: valores.nombre.trim(),
+          apellido: valores.apellido.trim(),
+          email: valores.email.trim(),
           cargo: valores.cargo,
           estado: valores.estado,
         })}

@@ -5,6 +5,8 @@ import Formulario from '../../components/formulario/Formulario'
 import { validarEmail, validarPassword } from '../../utils/validaciones'
 import '../../styles/style-usuario.css'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://13.220.102.249'
+
 const CAMPOS = [
   { nombre: 'email', etiqueta: 'Correo electrónico', tipo: 'email', placeholder: 'ejemplo@email.com', requerido: true },
   {
@@ -30,14 +32,47 @@ export default function UsuarioConf() {
     return validarEmail(v.email) || validarPassword(v.password)
   }
 
-  function crearUsuario(v, { mostrarMensaje }) {
-    login({ ...registroTemp, email: v.email.trim() })
+  async function crearUsuario(v, { mostrarMensaje }) {
+    const payload = {
+      ...registroTemp,
+      telefono: registroTemp.telefono.startsWith('+56')
+        ? registroTemp.telefono
+        : `+56 ${registroTemp.telefono}`,
+      email: v.email.trim(),
+      password: v.password,
+    }
 
-    mostrarMensaje('¡Usuario creado con éxito!', 'success')
-    setTimeout(() => {
-      navigate('/')
-      clearTempRegistration()
-    }, 1500)
+    try {
+      const res = await fetch(`${API_URL}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        mostrarMensaje(data.message || data.error || 'No se pudo crear el usuario', 'danger')
+        return
+      }
+
+      if (data.token) {
+        login(data)
+        mostrarMensaje('¡Usuario creado con éxito!', 'success')
+        setTimeout(() => {
+          navigate('/')
+          clearTempRegistration()
+        }, 1500)
+      } else {
+        mostrarMensaje('¡Usuario creado con éxito! Ahora inicia sesión.', 'success')
+        setTimeout(() => {
+          clearTempRegistration()
+          navigate('/usuario/ingresar')
+        }, 1500)
+      }
+    } catch {
+      mostrarMensaje('Error al conectar con el servidor', 'danger')
+    }
   }
 
   return (

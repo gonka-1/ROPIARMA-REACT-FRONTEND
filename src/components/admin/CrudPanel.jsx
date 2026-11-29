@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocalStorageState } from '../../hooks/useLocalStorageState'
 import App_alert from '../alerts/alert'
 import Modal from 'react-bootstrap/Modal'
 
 const VACIO = ''
+const API_BASE = import.meta.env.VITE_API_URL || 'http://13.220.102.249'
 
 function opcionValor(op) {
   return typeof op === 'string' ? op : op.value
@@ -18,6 +19,8 @@ function valorPorDefecto(field) {
 
 export default function CrudPanel({
   storageKey,
+  endpoint,
+  baseEndpoint,
   idField,
   fields,
   columns,
@@ -28,7 +31,8 @@ export default function CrudPanel({
   buildRecord,
   confirmarEliminar,
 }) {
-  const [items, setItems] = useLocalStorageState(storageKey, [])
+  const [localItems, setLocalItems] = useLocalStorageState(storageKey || 'tmp_crud', [])
+  const [apiItems, setApiItems] = useState([])
   const [editandoId, setEditandoId] = useState(null)
   const valoresIniciales = () => Object.fromEntries(fields.map((f) => [f.name, valorPorDefecto(f)]))
   const [valores, setValores] = useState(valoresIniciales)
@@ -37,6 +41,33 @@ export default function CrudPanel({
   const [mostrarAlert, setMostrarAlert] = useState(false)
   const [msgAlert, setMsgAlert] = useState("")
   const [variantAlert, setVarianAlert] = useState("success")
+
+  const items = endpoint ? apiItems : localItems
+
+  function getHeaders() {
+    let token = localStorage.getItem('token')
+    if (!token) {
+      try {
+        const sesion = JSON.parse(localStorage.getItem('sesion'))
+        token = sesion?.token
+      } catch {}
+    }
+    return {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    }
+}
+
+  useEffect(() => {
+    if (!endpoint) return
+    fetch(`${API_BASE}${endpoint}`, { headers: getHeaders() })
+      .then((res) => {
+        if (!res.ok) throw new Error('Error al cargar registros')
+        return res.json()
+      })
+      .then((data) => setApiItems(data))
+      .catch(() => mostrarMensaje('Error al conectar con el servidor', 'danger'))
+  }, [endpoint])
 
   function mostrarMensaje(mensaje, variant = "success") {
     setMsgAlert(mensaje)
@@ -53,11 +84,39 @@ export default function CrudPanel({
     setValores(valoresIniciales())
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const registro = buildRecord(valores, editandoId ? items.find((i) => i[idField] === editandoId) : null)
 
-    setItems((actual) => {
+    if (endpoint) {
+      try {
+        const rutaBase = baseEndpoint || endpoint
+        const url = editandoId ? `${API_BASE}${rutaBase}/${editandoId}` : `${API_BASE}${endpoint}`
+        const method = editandoId ? 'PUT' : 'POST'
+
+        const res = await fetch(url, {
+          method,
+          headers: getHeaders(),
+          body: JSON.stringify(registro),
+        })
+
+        if (!res.ok) throw new Error('Error al guardar en el servidor')
+        const guardado = await res.json()
+
+        setApiItems((actual) =>
+          editandoId
+            ? actual.map((item) => (item[idField] === editandoId ? guardado : item))
+            : [...actual, guardado]
+        )
+        mostrarMensaje(editandoId ? 'Registro actualizado correctamente' : 'Registro agregado correctamente')
+        resetearFormulario()
+      } catch (err) {
+        mostrarMensaje(err.message, 'danger')
+      }
+      return
+    }
+
+    setLocalItems((actual) => {
       if (editandoId) {
         return actual.map((item) => (item[idField] === editandoId ? registro : item))
       }
@@ -76,17 +135,37 @@ export default function CrudPanel({
   function pedirEliminar(item) {
     setItemAEliminar(item)
   }
-  
-  function confirmarEliminarItem() {
+
+  async function confirmarEliminarItem() {
     const item = itemAEliminar
-    setItems((actual) => actual.filter((i) => i[idField] !== item[idField]))
+
+    if (endpoint) {
+      try {
+        const rutaBase = baseEndpoint || endpoint
+        const res = await fetch(`${API_BASE}${rutaBase}/${item[idField]}`, {
+          method: 'DELETE',
+          headers: getHeaders(),
+        })
+        if (!res.ok) throw new Error('Error al eliminar')
+
+        setApiItems((actual) => actual.filter((i) => i[idField] !== item[idField]))
+        if (editandoId === item[idField]) resetearFormulario()
+        mostrarMensaje('Registro eliminado', 'warning')
+      } catch (err) {
+        mostrarMensaje(err.message, 'danger')
+      } finally {
+        setItemAEliminar(null)
+      }
+      return
+    }
+
+    setLocalItems((actual) => actual.filter((i) => i[idField] !== item[idField]))
     if (editandoId === item[idField]) resetearFormulario()
     mostrarMensaje('Registro eliminado', 'warning')
     setItemAEliminar(null)
   }
 
   return (
-    /* align-items-start evita que las tarjetas se estiren artificialmente hacia abajo */
     <div className="row g-4 align-items-start">
       <App_alert
         mostrarAlert={mostrarAlert}
