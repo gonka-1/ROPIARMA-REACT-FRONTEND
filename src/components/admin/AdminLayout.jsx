@@ -43,6 +43,11 @@ export default function AdminLayout() {
             </NavLink>
           </li>
           <li className="nav-item">
+            <NavLink to="/admin/categorias" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+               <i className="bi bi-tags me-2"></i> Categorías
+            </NavLink>
+          </li>
+          <li className="nav-item">
             <a href="#" className="nav-link"><i className="bi bi-bar-chart me-2"></i> Reportes</a>
           </li>
           <li className="nav-item">
