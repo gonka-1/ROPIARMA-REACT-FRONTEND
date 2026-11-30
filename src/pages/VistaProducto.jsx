@@ -106,14 +106,21 @@ export default function VistaProducto() {
 
   const stockDisponible = producto.stock - cantidadEnCarrito(producto.id)
 
-  function handleAgregar() {
+  async function handleAgregar() {
     if (stockDisponible <= 0 || cantidad <= 0 || cantidad > stockDisponible) {
       setMsgAlert('Sin stock disponible. No hay suficiente stock para esa cantidad.')
       setVariantAlert('danger')
       setMostrarAlert(true)
       return
     }
-    addToCart(producto, cantidad)
+    try {
+      await addToCart(producto, cantidad)
+    } catch (err) {
+      setMsgAlert(err.message || 'No se pudo agregar al carrito')
+      setVariantAlert('danger')
+      setMostrarAlert(true)
+      return
+    }
     setMsgAlert(
       `Agregaste ${cantidad} ${producto.unidad} al carrito. Quedan ${stockDisponible - cantidad} ${producto.unidad} en stock`
     )

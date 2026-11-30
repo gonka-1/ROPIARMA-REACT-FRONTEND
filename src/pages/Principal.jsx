@@ -1,15 +1,29 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import ProductCard from '../components/product/ProductCard'
 import { productos } from '../data/productos'
+import { listarProductos } from '../services/productos'
 import '../styles/style.css'
 
 const DESTACADOS = ['leche', 'quinoa', 'pimiento', 'espinaca', 'platano', 'naranja', 'zanahoria']
+const destacadosLocales = DESTACADOS.map((slug) => productos.find((p) => p.slug === slug)).filter(Boolean)
 
 export default function Principal() {
-  const destacados = DESTACADOS.map((slug) => productos.find((p) => p.slug === slug)).filter(Boolean)
+  const [destacados, setDestacados] = useState(destacadosLocales)
 
   useEffect(() => {
     document.title = 'Huerto Hogar'
+    // cruza los destacados con la API (por nombre) para tener el idProducto real
+    listarProductos()
+      .then((lista) => {
+        const enApi = destacadosLocales
+          .map((local) => {
+            const api = lista.find((p) => p.nombre === local.nombre)
+            return api ? { ...api, imagen: api.imagen || local.cardImage } : null
+          })
+          .filter(Boolean)
+        if (enApi.length > 0) setDestacados(enApi)
+      })
+      .catch(() => {})
   }, [])
 
   return (
@@ -61,7 +75,7 @@ export default function Principal() {
 
       <div className="cartasInicio">
         {destacados.map((producto) => (
-          <ProductCard key={producto.id} producto={producto} />
+          <ProductCard key={producto.idProducto ?? producto.id} producto={producto} />
         ))}
       </div>
     </div>

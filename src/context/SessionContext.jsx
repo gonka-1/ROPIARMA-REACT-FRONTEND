@@ -83,6 +83,11 @@ export function SessionProvider({ children }) {
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
 
+// igual que useSession pero devuelve null si no hay <SessionProvider> (útil en tests)
+export function useSessionOpcional() {
+  return useContext(SessionContext)
+}
+
 export function useSession() {
   const ctx = useContext(SessionContext)
   if (!ctx) throw new Error('useSession debe usarse dentro de <SessionProvider>')
