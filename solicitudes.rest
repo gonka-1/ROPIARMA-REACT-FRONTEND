@@ -1,36 +1,76 @@
 
-@api_url=13.217.194.35
-@token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBodWVydG9ob2dhci5jbCIsImlhdCI6MTc5NTk3MTI1OCwiZXhwIjoxNzk1OTcyMTU4fQ.qK0CtTwYklpvwGWTAAs-nkHcnvRFlZk-6lU6JexQHHY
+@api_url=44.220.147.71
+@token =
 
-###Login
+#1. Login 
 POST http://{{api_url}}/api/auth/login HTTP/1.1
-content-type: application/json
+Content-Type: application/json
 
 {
-    "email": "jos.rojo@huertohogar.cl",
-    "password": "Jos123!"
+    "email": "admin@huertohogar.cl",
+    "password": ""
 }
 
-### Registro
+### 2. Registro
 POST http://{{api_url}}/api/auth/registro HTTP/1.1
-content-type: application/json
+Content-Type: application/json
 
 {
   "nombre": "Daniel",
   "apellido": "Rojo",
+  "rut": "12345678-9",
+  "direccion": "Av. Providencia 1234",
   "email": "jose.rojo@huertohogar.cl",
   "password": "JoseDaniel123!"
 }
 
-###Obtener todos los vehiculos
+###Obtener todas las categorías
 GET http://{{api_url}}/api/v1/categorias HTTP/1.1
 Authorization: Bearer {{token}}
-content-type: application/json
 
-
-###Obtener todos los categorias
-GET http://{{api_url}}/categoria HTTP/1.1
+###Obtener categoría por ID
+GET http://{{api_url}}/api/v1/categorias/1 HTTP/1.1
 Authorization: Bearer {{token}}
-content-type: application/json
+
+###Actualizar nombre de categoría
+PUT http://{{api_url}}/api/v1/categorias/1 HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombreCategoria": "Frutas Frescas"
+}
 
 
+###Obtener todos los productos
+GET http://{{api_url}}/api/v1/productos HTTP/1.1
+Authorization: Bearer {{token}}
+
+### Obtener productos por categoría 
+GET http://{{api_url}}/api/v1/productos/categoria/1 HTTP/1.1
+Authorization: Bearer {{token}}
+
+### Actualizar precio y stock de un producto 
+PUT http://{{api_url}}/api/v1/productos/1 HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Manzana Fuji",
+  "descripcion": "Manzanas Fuji crujientes y dulces, cultivadas en el Valle del Maule.",
+  "precio": 1200,
+  "stock": 150,
+  "unidad": "KG",
+  "imagen": "/imagenes/manzana fuji.jpg",
+  "categoria": {
+    "idCategoria": 1
+  }
+}
+
+### Obtener todos los clientes
+GET http://{{api_url}}/api/usuarios/clientes HTTP/1.1
+Authorization: Bearer {{token}}
+
+###Obtener todos los empleados
+GET http://{{api_url}}/api/usuarios/empleados HTTP/1.1
+Authorization: Bearer {{token}}
