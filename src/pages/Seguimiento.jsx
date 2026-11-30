@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useSessionOpcional } from '../context/SessionContext'
-import { buscarEnvioPorCodigo, listarBoletasUsuario, listarEnviosBoleta } from '../services/compras'
+import { buscarEnvioPorCodigo, listarBoletasUsuario, listarEnviosBoleta, listarDetallesBoleta } from '../services/compras'
 import { obtenerIdUsuario } from '../services/usuario'
 import DetalleBoleta from '../components/compras/DetalleBoleta'
+
 import '../styles/style-seguimiento.css'
 
 // estado del envío en el backend -> texto y avance de la barra
@@ -52,6 +53,8 @@ export default function Seguimiento() {
   const [buscando, setBuscando] = useState(false)
   const [misPedidos, setMisPedidos] = useState([])
   const [abierta, setAbierta] = useState(null)
+  const [detalles, setDetalles] = useState({})
+  
 
   useEffect(() => {
     document.title = 'Huerto Hogar'
@@ -106,6 +109,22 @@ export default function Seguimiento() {
       setBuscando(false)
     }
   }
+
+  async function verDetalle(idBoleta) {
+    if (abierta === idBoleta) {
+      setAbierta(null)
+      return
+    }
+    setAbierta(idBoleta)
+    if (!detalles[idBoleta]) {
+      try {
+        const lista = await listarDetallesBoleta(idBoleta)
+        setDetalles((d) => ({ ...d, [idBoleta]: lista }))
+      } catch {
+        setDetalles((d) => ({ ...d, [idBoleta]: [] }))
+      }
+    }
+}
 
   function buscarPedido(e) {
     e.preventDefault()
@@ -228,51 +247,65 @@ export default function Seguimiento() {
                   <th>Fecha</th>
                   <th>Total</th>
                   <th>Estado</th>
+                  <th>Detalle</th>
                   <th>Seguimiento</th>
                   <th></th>
                 </tr>
               </thead>
-              <tbody>
-                {misPedidos.map((p) => (
-                  <Fragment key={p.idBoleta}>
-                  <tr>
-                    <td>N° {p.idBoleta}</td>
-                    <td>{formatoFecha(p.fecha)}</td>
-                    <td>{formatoPrecio(p.total)}</td>
-                    <td>{p.estado}</td>
-                    <td>
-                      {p.envio ? (
-                        <button
-                          type="button"
-                          className="btn btn-link p-0 text-success"
-                          onClick={() => buscar(p.envio.codigoSeguimiento)}
-                        >
-                          {p.envio.codigoSeguimiento}
-                        </button>
-                      ) : (
-                        <span className="text-muted small">Sin envío</span>
+                <tbody>
+                  {misPedidos.map((p) => (
+                    <Fragment key={p.idBoleta}>
+                      <tr>
+                        <td>N° {p.idBoleta}</td>
+                        <td>{formatoFecha(p.fecha)}</td>
+                        <td>{formatoPrecio(p.total)}</td>
+                        <td>{p.estado}</td>
+                        <td>
+                          {p.envio ? (
+                            <button
+                              type="button"
+                              className="btn btn-link p-0 text-success"
+                              onClick={() => buscar(p.envio.codigoSeguimiento)}
+                            >
+                              {p.envio.codigoSeguimiento}
+                            </button>
+                          ) : (
+                            <span className="text-muted small">Sin envío</span>
+                          )}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-link p-0 text-success"
+                            onClick={() => verDetalle(p.idBoleta)}
+                          >
+                            {abierta === p.idBoleta ? 'Ocultar' : 'Ver detalle'}
+                          </button>
+                        </td>
+                      </tr>
+                      {abierta === p.idBoleta && (
+                        <tr>
+                          <td colSpan={6} className="bg-light">
+                            {!detalles[p.idBoleta] ? (
+                              'Cargando...'
+                            ) : detalles[p.idBoleta].length === 0 ? (
+                              'Sin detalle'
+                            ) : (
+                              <ul className="mb-0 small">
+                                {detalles[p.idBoleta].map((d) => (
+                                  <li key={d.idDetalleBoleta}>
+                                    {d.cantidad} × {d.producto?.nombre} — {formatoPrecio(d.precioUnitario)} c/u
+                                    ({formatoPrecio(d.cantidad * d.precioUnitario)})
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </td>
+                        </tr>
                       )}
-                    </td>
-                    <td className="text-end">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-success"
-                        onClick={() => setAbierta(abierta === p.idBoleta ? null : p.idBoleta)}
-                      >
-                        {abierta === p.idBoleta ? 'Ocultar' : 'Ver detalle'}
-                      </button>
-                    </td>
-                  </tr>
-                  {abierta === p.idBoleta && (
-                    <tr>
-                      <td colSpan={6} style={{ backgroundColor: '#FFF3E0' }}>
-                        <DetalleBoleta idBoleta={p.idBoleta} />
-                      </td>
-                    </tr>
-                  )}
-                  </Fragment>
-                ))}
-              </tbody>
+                    </Fragment>
+                  ))}
+                </tbody>
             </table>
           </div>
         </div>
