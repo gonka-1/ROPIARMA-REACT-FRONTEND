@@ -28,6 +28,7 @@ import AdminInventario from './pages/admin/AdminInventario'
 import AdminOrdenes from './pages/admin/AdminOrdenes'
 import AdminClientes from './pages/admin/AdminClientes'
 import AdminEmpleados from './pages/admin/AdminEmpleados'
+import AdminCategorias from './pages/admin/AdminCategorias'
 
 export const routes = createBrowserRouter([
   {
@@ -61,6 +62,7 @@ export const routes = createBrowserRouter([
       { path: 'inventario', element: <AdminInventario /> },
       { path: 'ordenes', element: <AdminOrdenes /> },
       { path: 'clientes', element: <AdminClientes /> },
+      { path: 'categorias', element: <AdminCategorias /> },
       { path: 'empleados', element: <AdminEmpleados /> }
     ]
   }
