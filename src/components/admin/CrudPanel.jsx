@@ -129,9 +129,19 @@ export default function CrudPanel({
     resetearFormulario()
   }
 
-  function cargarParaEditar(item) {
+function cargarParaEditar(item) {
     setEditandoId(item[idField])
-    setValores(Object.fromEntries(fields.map((f) => [f.name, item[f.name] ?? valorPorDefecto(f)])))
+    setValores(
+      Object.fromEntries(
+        fields.map((f) => {
+          const val = item[f.name]
+          if (val && typeof val === 'object' && val.idCategoria !== undefined) {
+            return [f.name, String(val.idCategoria)]
+          }
+          return [f.name, val ?? valorPorDefecto(f)]
+        })
+      )
+    )
   }
 
   function pedirEliminar(item) {
