@@ -1,7 +1,11 @@
-const API_URL = import.meta.env.VITE_API_URL
+import { getToken } from '../auth/auth'
 
-// lee el token guardado por SessionContext (clave 'sesion' en localStorage)
+const API_URL = import.meta.env.VITE_API_URL ?? ''
+
 export function obtenerToken() {
+  const token = getToken()
+  if (token) return token
+
   try {
     const sesion = JSON.parse(localStorage.getItem('sesion'))
     return sesion?.token || null
