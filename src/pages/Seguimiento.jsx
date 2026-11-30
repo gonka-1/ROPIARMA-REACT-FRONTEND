@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useSessionOpcional } from '../context/SessionContext'
 import { buscarEnvioPorCodigo, listarBoletasUsuario, listarEnviosBoleta } from '../services/compras'
 import { obtenerIdUsuario } from '../services/usuario'
+import DetalleBoleta from '../components/compras/DetalleBoleta'
 import '../styles/style-seguimiento.css'
 
 // estado del envío en el backend -> texto y avance de la barra
@@ -50,6 +51,7 @@ export default function Seguimiento() {
   const [error, setError] = useState(null)
   const [buscando, setBuscando] = useState(false)
   const [misPedidos, setMisPedidos] = useState([])
+  const [abierta, setAbierta] = useState(null)
 
   useEffect(() => {
     document.title = 'Huerto Hogar'
@@ -202,6 +204,9 @@ export default function Seguimiento() {
             <div className="col-3">En Camino</div>
             <div className="col-3">Entregado</div>
           </div>
+
+          <h6 className="fw-bold mt-4 mb-3 subtitulo-seguimiento" style={{ color: '#2E8B57' }}>Productos del pedido</h6>
+          <DetalleBoleta idBoleta={resultado.idBoleta} />
         </div>
       )}
 
@@ -224,11 +229,13 @@ export default function Seguimiento() {
                   <th>Total</th>
                   <th>Estado</th>
                   <th>Seguimiento</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
                 {misPedidos.map((p) => (
-                  <tr key={p.idBoleta}>
+                  <Fragment key={p.idBoleta}>
+                  <tr>
                     <td>N° {p.idBoleta}</td>
                     <td>{formatoFecha(p.fecha)}</td>
                     <td>{formatoPrecio(p.total)}</td>
@@ -246,7 +253,24 @@ export default function Seguimiento() {
                         <span className="text-muted small">Sin envío</span>
                       )}
                     </td>
+                    <td className="text-end">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-success"
+                        onClick={() => setAbierta(abierta === p.idBoleta ? null : p.idBoleta)}
+                      >
+                        {abierta === p.idBoleta ? 'Ocultar' : 'Ver detalle'}
+                      </button>
+                    </td>
                   </tr>
+                  {abierta === p.idBoleta && (
+                    <tr>
+                      <td colSpan={6} style={{ backgroundColor: '#FFF3E0' }}>
+                        <DetalleBoleta idBoleta={p.idBoleta} />
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>
