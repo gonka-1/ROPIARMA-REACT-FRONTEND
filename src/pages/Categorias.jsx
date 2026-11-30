@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CATEGORIAS } from '../data/productos'
+import { obtenerSlug } from '../utils/categorias'
 import '../styles/style-categorias.css'
 
 const DESCRIPCIONES = {
@@ -14,15 +15,8 @@ const DESCRIPCIONES = {
     'Los productos lácteos de HuertoHogar provienen de granjas locales que se dedican a la producción responsable y de calidad. Ofrecemos una gama de leches, yogures y otros derivados que conservan su frescura y sabor auténtico. Ricos en calcio y nutrientes esenciales, nuestros lácteos son perfectos para complementar una dieta equilibrada, proporcionando el mejor sabor y nutrición para toda la familia.',
 }
 
-// Convierte el nombre que viene de la BD ("Frutas Frescas", etc.) al slug de la ruta ("frutas")
-function obtenerSlug(nombre = '') {
-  const texto = nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  if (texto.includes('fruta')) return 'frutas'
-  if (texto.includes('verdura')) return 'verduras'
-  if (texto.includes('organico')) return 'organicos'
-  if (texto.includes('lacteo')) return 'lacteos'
-  return texto.replace(/\s+/g, '-')
-}
+
+
 
 export default function Categorias() {
   const navigate = useNavigate()
