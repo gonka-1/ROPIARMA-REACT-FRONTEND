@@ -6,7 +6,7 @@ import Modal from 'react-bootstrap/Modal'
 import { getToken } from '../../auth/auth'
 
 const VACIO = ''
-const API_BASE = import.meta.env.VITE_API_URL || 'http://13.220.102.249'
+const API_BASE = import.meta.env.VITE_API_URL || 'http://44.220.147.71'
 
 function opcionValor(op) {
   return typeof op === 'string' ? op : op.value

@@ -5,7 +5,7 @@ import Formulario from '../../components/formulario/Formulario'
 import { validarEmail, validarPassword } from '../../utils/validaciones'
 import '../../styles/style-usuario.css'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://13.220.102.249'
+const API_URL = import.meta.env.VITE_API_URL || 'http://44.220.147.71'
 
 const CAMPOS = [
   { nombre: 'email', etiqueta: 'Correo electrónico', tipo: 'email', placeholder: 'ejemplo@email.com', requerido: true },
